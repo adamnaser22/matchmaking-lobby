@@ -1,5 +1,9 @@
 # Architecture
 
+![Architecture diagram](architecture.png)
+
+The same diagram as text (rendered by GitHub):
+
 ```mermaid
 flowchart LR
     dev([Developer]) -- git push --> gh[(GitHub repository)]

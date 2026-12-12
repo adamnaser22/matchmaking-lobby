@@ -59,7 +59,9 @@ curl "localhost:8000/queue/<alice's ticket_id>?wait=5"
 | Monitoring | Prometheus + Grafana (dashboard + alert rules) | `monitoring/prometheus/`, `monitoring/grafana/` |
 | Logging (bonus) | Grafana Loki, collected by Grafana Alloy | `monitoring/loki/`, `monitoring/alloy/` |
 
-See [docs/architecture.md](docs/architecture.md) for the architecture diagram.
+![Architecture diagram](docs/architecture.png)
+
+More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Run it
 
