@@ -17,8 +17,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      OWNER_NAME: ${OWNER_NAME:-unknown}
-      STUDENT_ID: ${STUDENT_ID:-unknown}
+      OWNER_NAME: ${OWNER_NAME:-Adam Basim Jamal Naser & Seif Amjed Ali Hamdan}
+      STUDENT_ID: ${STUDENT_ID:-20222022729 & 20222022595}
       LOG_LEVEL: INFO
       MATCH_TIMEOUT_SECONDS: "20"
     labels:

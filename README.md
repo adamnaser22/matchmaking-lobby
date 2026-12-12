@@ -6,6 +6,17 @@ Prometheus, Grafana and Loki.
 
 [![CI/CD](https://github.com/adamnaser22/matchmaking-lobby/actions/workflows/ci.yml/badge.svg)](https://github.com/adamnaser22/matchmaking-lobby/actions/workflows/ci.yml)
 
+ESOF401 Software Deployment and Maintenance, final assignment (group submission).
+
+## Team
+
+| Member | Student ID | Role | Responsible for |
+|--------|------------|------|-----------------|
+| Adam Basim Jamal Naser | 20222022729 | Application and CI/CD | Matchmaking service (`app/`), tests (`tests/`), lobby page, GitHub Actions pipeline and container registry (`.github/workflows/`), repository and README |
+| Seif Amjed Ali Hamdan | 20222022595 | Packaging and observability | `Dockerfile`, `docker-compose.yml`, Prometheus and alert rules, Grafana dashboard, Loki and Alloy log pipeline (`monitoring/`), traffic and verification scripts (`scripts/`) |
+
+Shared: architecture diagram, end-to-end testing, evidence screenshots and the report.
+
 ## How matchmaking works
 
 1. A player joins the queue for a region (`eu`, `na`, `asia`) with a skill rating (0–3000) and gets a ticket.
@@ -150,7 +161,7 @@ The app writes one JSON object per line:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `OWNER_NAME`, `STUDENT_ID` | `unknown` | Shown in the startup log and `/health` |
+| `OWNER_NAME`, `STUDENT_ID` | team names / IDs in compose, `unknown` otherwise | Shown in the startup log, `/health` and the lobby page |
 | `MATCH_TIMEOUT_SECONDS` | `30` (`20` in compose) | Time before a ticket times out |
 | `BASE_SKILL_WINDOW` | `100` | Starting skill window |
 | `WINDOW_WIDEN_PER_SECOND` | `25` | Window growth per second of waiting |
