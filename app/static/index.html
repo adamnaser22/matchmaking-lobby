@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchmaking Lobby</title>
+<style>
+  :root { --bg:#0f1420; --card:#171e2e; --line:#26304a; --text:#e6e9f2; --muted:#8a93ab;
+          --accent:#4f8cff; --ok:#2fbf71; --warn:#f2a93b; --bad:#ef5b5b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom: 20px; }
+  .stat, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .stat .label { color:var(--muted); font-size:13px; }
+  .stat .value { font-size:26px; font-weight:600; margin-top:4px; }
+  .card { margin-bottom: 16px; }
+  .card h2 { margin:0 0 14px; font-size:17px; }
+  form { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  input, select { width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); background:#0f1420; color:var(--text); font-size:15px; }
+  input[type=range] { padding:0; }
+  .full { grid-column: 1 / -1; }
+  button { padding:11px 16px; border:0; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; background:var(--accent); color:white; }
+  button.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { min-height: 110px; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; }
+  .searching { background:#1f3156; color:#9cc0ff; } .matched { background:#173d2b; color:#7fe0aa; }
+  .timed_out { background:#4a1f1f; color:#ff9c9c; } .cancelled { background:#3a3320; color:#f5cd84; }
+  .versus { display:flex; align-items:center; justify-content:space-around; margin-top:16px; text-align:center; }
+  .versus .name { font-size:20px; font-weight:600; } .versus .vs { color:var(--muted); font-weight:700; }
+  .error { color: var(--bad); }
+  .muted { color: var(--muted); }
+  footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); margin-right: 14px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Matchmaking Lobby</h1>
+  <p class="sub">Join the queue and get paired with a player of similar skill. <span id="owner"></span></p>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Service</div><div class="value" id="svc">…</div></div>
+    <div class="stat"><div class="label">Players searching</div><div class="value" id="searching">…</div></div>
+    <div class="stat"><div class="label">Uptime</div><div class="value" id="uptime">…</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Find a match</h2>
+    <form id="join">
+      <div>
+        <label for="player">Player name</label>
+        <input id="player" required maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder="letters, digits, _ or -">
+      </div>
+      <div>
+        <label for="region">Region</label>
+        <select id="region"><option value="eu">Europe</option><option value="na">North America</option><option value="asia">Asia</option></select>
+      </div>
+      <div class="full">
+        <label for="skill">Skill rating: <strong id="skillValue">1500</strong></label>
+        <input id="skill" type="range" min="0" max="3000" step="10" value="1500">
+      </div>
+      <div class="full"><button id="go" type="submit">Find match</button></div>
+    </form>
+  </div>
+
+  <div class="card" id="status"><span class="muted">No ticket yet.</span></div>
+
+  <footer>
+    <a href="/docs">API docs</a><a href="/health">/health</a><a href="/metrics">/metrics</a>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const statusBox = $("status");
+let activeTicket = null;
+let searchTimer = null;
+
+$("player").value = "player-" + Math.floor(Math.random() * 9000 + 1000);
+$("skill").addEventListener("input", (e) => { $("skillValue").textContent = e.target.value; });
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function render(ticket) {
+  clearInterval(searchTimer);
+  statusBox.replaceChildren();
+  const head = el("div");
+  head.append(el("span", ticket.status.replace("_", " "), "pill " + ticket.status), el("span", "  ticket " + ticket.ticket_id, "muted"));
+  statusBox.append(head);
+
+  if (ticket.status === "searching") {
+    const line = el("p");
+    const startedAt = Date.now() - ticket.waited_seconds * 1000;
+    const tick = () => { line.textContent = `Searching for an opponent in ${ticket.region.toUpperCase()}… ${((Date.now() - startedAt) / 1000).toFixed(1)}s`; };
+    tick();
+    searchTimer = setInterval(tick, 100);
+    statusBox.append(line);
+    const cancel = el("button", "Leave queue", "secondary");
+    cancel.onclick = () => leave(ticket.ticket_id);
+    statusBox.append(cancel);
+  } else if (ticket.status === "matched") {
+    const m = ticket.match;
+    const versus = el("div", undefined, "versus");
+    const you = el("div"); you.append(el("div", ticket.player_id, "name"), el("div", "skill " + ticket.skill, "muted"));
+    const opp = el("div"); opp.append(el("div", m.opponent_id, "name"), el("div", "skill " + m.opponent_skill, "muted"));
+    versus.append(you, el("div", "VS", "vs"), opp);
+    statusBox.append(versus, el("p", `Match ${m.match_id} · skill gap ${m.skill_gap} · found in ${ticket.waited_seconds.toFixed(2)}s`, "muted"));
+  } else if (ticket.status === "timed_out") {
+    statusBox.append(el("p", `No opponent close to your skill was found in ${ticket.waited_seconds.toFixed(0)}s. Try again or pick another skill/region.`));
+  } else if (ticket.status === "cancelled") {
+    statusBox.append(el("p", "You left the queue."));
+  }
+}
+
+function showError(body, fallback) {
+  statusBox.replaceChildren(el("p", body.error || fallback, "error"));
+  for (const p of body.problems || []) statusBox.append(el("p", p, "muted"));
+}
+
+async function poll(ticketId) {
+  while (activeTicket === ticketId) {
+    const res = await fetch(`/queue/${ticketId}?wait=5`);
+    const ticket = await res.json();
+    if (!res.ok) { showError(ticket, "Ticket lookup failed"); break; }
+    render(ticket);
+    if (ticket.status !== "searching") break;
+  }
+  if (activeTicket === ticketId) { activeTicket = null; $("go").disabled = false; }
+}
+
+async function leave(ticketId) {
+  const res = await fetch(`/queue/${ticketId}`, { method: "DELETE" });
+  const body = await res.json();
+  if (!res.ok) showError(body, "Could not leave the queue");
+}
+
+$("join").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("go").disabled = true;
+  const res = await fetch("/queue", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player_id: $("player").value.trim(), skill: Number($("skill").value), region: $("region").value }),
+  });
+  const body = await res.json();
+  if (!res.ok) { showError(body, "Could not join the queue"); $("go").disabled = false; return; }
+  activeTicket = body.ticket_id;
+  render(body);
+  poll(body.ticket_id);
+});
+
+async function refreshHealth() {
+  try {
+    const res = await fetch("/health");
+    const h = await res.json();
+    $("svc").textContent = h.status;
+    $("svc").style.color = h.status === "ok" ? "var(--ok)" : "var(--bad)";
+    $("searching").textContent = h.players_searching;
+    const s = Math.floor(h.uptime_seconds);
+    $("uptime").textContent = s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : `${Math.floor(s / 60)}m ${s % 60}s`;
+    $("owner").textContent = h.owner && h.owner !== "unknown" ? `Run by ${h.owner} (${h.student_id}).` : "";
+  } catch {
+    $("svc").textContent = "down";
+    $("svc").style.color = "var(--bad)";
+  }
+}
+refreshHealth();
+setInterval(refreshHealth, 2000);
+</script>
+</body>
+</html>

@@ -19,13 +19,14 @@ Prometheus, Grafana and Loki.
 
 | Method | Path | Description |
 |--------|------|-------------|
+| `GET` | `/` | Lobby web page: join the queue from the browser and watch for a match |
 | `POST` | `/queue` | Join the queue. Body: `{"player_id": "alice", "skill": 1500, "region": "eu"}` → `201` + ticket |
 | `GET` | `/queue/{ticket_id}?wait=5` | Ticket status (`searching`, `matched`, `cancelled`, `timed_out`). `wait` long-polls up to 10s until a match is found |
 | `DELETE` | `/queue/{ticket_id}` | Leave the queue |
 | `GET` | `/health` | Service health, `503` if the matchmaking loop has stalled |
 | `GET` | `/metrics` | Prometheus metrics |
 
-Interactive API docs: <http://localhost:8000/docs>
+Lobby page: <http://localhost:8000> · Interactive API docs: <http://localhost:8000/docs>
 
 Errors are expected and logged as warnings: unknown ticket `404`, joining twice `409`,
 cancelling a finished ticket `409`, invalid input `422`.
@@ -79,7 +80,7 @@ python scripts/verify_stack.py
 
 | Service | URL | Login |
 |---------|-----|-------|
-| Matchmaker API | <http://localhost:8000/docs> | – |
+| Lobby page / API docs | <http://localhost:8000> · <http://localhost:8000/docs> | – |
 | Grafana | <http://localhost:3000> | anonymous view, or the admin user from `.env` |
 | Prometheus | <http://localhost:9090> (alerts: `/alerts`) | – |
 | Loki API | <http://localhost:3100/ready> | – |
@@ -165,6 +166,7 @@ app/
   matchmaker.py      matching rules (no web code, easy to test)
   metrics.py         Prometheus metric definitions
   logging_config.py  JSON log formatter
+  static/index.html  lobby web page (plain HTML + JavaScript, calls the API)
 tests/               pytest tests
 scripts/
   generate_traffic.py  simulated players + deliberate errors

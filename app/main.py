@@ -5,6 +5,7 @@ Endpoints
 POST   /queue               join the matchmaking queue, returns a ticket
 GET    /queue/{ticket_id}   ticket status (optional long-poll with ?wait=seconds)
 DELETE /queue/{ticket_id}   leave the queue
+GET    /                    lobby web page that uses the API above
 GET    /health              health of the service and the matchmaking loop
 GET    /metrics             Prometheus metrics
 """
@@ -14,11 +15,12 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 
@@ -38,6 +40,8 @@ STUDENT_ID = os.getenv("STUDENT_ID", "unknown")
 TICK_INTERVAL = float(os.getenv("TICK_INTERVAL_SECONDS", "0.5"))
 STALE_TICK_SECONDS = 5.0
 WIDE_GAP_WARNING = 300
+
+LOBBY_PAGE = (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
 
 log = logging.getLogger("matchmaker.api")
 
@@ -220,6 +224,11 @@ def ticket_view(ticket: Ticket) -> dict:
             "skill_gap": abs(ticket.skill - ticket.opponent.skill),
         }
     return view
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def lobby_page():
+    return LOBBY_PAGE
 
 
 @app.post("/queue", status_code=201)

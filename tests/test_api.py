@@ -25,6 +25,13 @@ def test_health_reports_ok(client):
     assert body["service"] == "matchmaking-lobby"
 
 
+def test_lobby_page_is_served(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Matchmaking Lobby" in response.text
+
+
 def test_two_players_get_matched(client):
     first = join(client, "alice", 1500)
     second = join(client, "bob", 1520)
