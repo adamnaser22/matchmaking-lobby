@@ -1,0 +1,20 @@
+{
+  "name": "Matchmaking Lobby",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [8000, 3000, 9090, 3100, 12345],
+  "portsAttributes": {
+    "8000": { "label": "Matchmaker API" },
+    "3000": { "label": "Grafana", "onAutoForward": "notify" },
+    "9090": { "label": "Prometheus" },
+    "3100": { "label": "Loki" },
+    "12345": { "label": "Alloy" }
+  },
+  "postCreateCommand": "pip install --user -r requirements-dev.txt"
+}
