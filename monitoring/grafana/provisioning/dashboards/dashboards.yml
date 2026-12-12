@@ -1,0 +1,11 @@
+# Load every dashboard JSON file found in /etc/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: matchmaking-lobby
+    folder: Matchmaking Lobby
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

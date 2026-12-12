@@ -1,0 +1,71 @@
+// Grafana Alloy: collect the matchmaker container's stdout logs and ship them to Loki.
+
+// 1. Ask Docker which containers are running, keeping only the ones
+//    labelled logs.collect=true in docker-compose.yml (the matchmaker).
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "label"
+    values = ["logs.collect=true"]
+  }
+}
+
+// 2. Turn Docker metadata into Loki labels.
+discovery.relabel "containers" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// 3. Tail the container logs through the Docker API.
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  labels        = { job = "matchmaking-lobby" }
+  forward_to    = [loki.process.json_logs.receiver]
+}
+
+// 4. The app writes JSON lines: read the "level" field and make it a label,
+//    so Grafana can filter by log level cheaply: {service="matchmaker", level="error"}
+loki.process "json_logs" {
+  stage.json {
+    expressions = {
+      level = "level",
+      event = "event",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  // "event" is useful for searching but has many values, so keep it as
+  // structured metadata instead of a label.
+  stage.structured_metadata {
+    values = {
+      event = "",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+// 5. Push to Loki.
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

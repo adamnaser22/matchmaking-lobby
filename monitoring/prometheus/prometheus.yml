@@ -1,0 +1,24 @@
+# Prometheus configuration for the Matchmaking Lobby
+global:
+  scrape_interval: 5s       # how often targets are scraped
+  evaluation_interval: 5s   # how often alert rules are evaluated
+  external_labels:
+    project: matchmaking-lobby
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # The application exposes its metrics on http://matchmaker:8000/metrics
+  # ("matchmaker" is the service name in docker-compose.yml).
+  - job_name: matchmaker
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["matchmaker:8000"]
+        labels:
+          service: matchmaking-lobby
+
+  # Prometheus also scrapes itself, useful to check that it is healthy.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

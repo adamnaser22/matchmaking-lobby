@@ -1,0 +1,42 @@
+# Alert rules, evaluated by Prometheus every evaluation_interval.
+# Active alerts are visible at http://localhost:9090/alerts
+groups:
+  - name: matchmaking-lobby
+    rules:
+      - alert: MatchmakerDown
+        expr: up{job="matchmaker"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Matchmaker is not answering Prometheus scrapes"
+          description: "The /metrics endpoint of {{ $labels.instance }} has been unreachable for 30 seconds."
+
+      - alert: MatchmakingTimeouts
+        expr: sum(increase(mm_timeouts_total[5m])) > 3
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Players are leaving the queue without a match"
+          description: "{{ $value | humanize }} tickets timed out in the last 5 minutes."
+
+      - alert: HighClientErrorRate
+        expr: |
+          sum(rate(mm_http_requests_total{status=~"4.."}[2m]))
+            / sum(rate(mm_http_requests_total[2m])) > 0.20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of requests fail with 4xx errors"
+          description: "Client error ratio is {{ $value | humanizePercentage }}."
+
+      - alert: SlowMatchmaking
+        expr: histogram_quantile(0.95, sum by (le) (rate(mm_queue_wait_seconds_bucket[5m]))) > 15
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95% of players wait more than 15 seconds for a match"
+          description: "p95 queue wait time is {{ $value | humanizeDuration }}."
