@@ -7,7 +7,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "time": {
     "from": "now-15m",
@@ -74,6 +74,22 @@
   },
   "panels": [
     {
+      "id": 12,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "### ESOF401 group project – **Adam Basim Jamal Naser (20222022729)** & **Seif Amjed Ali Hamdan (20222022595)**\nMatchmaking Lobby: metrics from Prometheus, logs from Loki. Source: github.com/adamnaser22/matchmaking-lobby"
+      }
+    },
+    {
       "id": 1,
       "type": "stat",
       "title": "Players searching",
@@ -83,7 +99,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 3,
         "w": 5,
         "h": 4
       },
@@ -111,7 +127,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "unit": "none",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -138,7 +156,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 0,
+        "y": 3,
         "w": 5,
         "h": 4
       },
@@ -166,7 +184,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "unit": "short",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -193,7 +213,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 0,
+        "y": 3,
         "w": 5,
         "h": 4
       },
@@ -229,7 +249,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "unit": "none",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -256,7 +278,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 0,
+        "y": 3,
         "w": 4,
         "h": 4
       },
@@ -292,7 +314,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "unit": "percentunit",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -319,7 +343,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 0,
+        "y": 3,
         "w": 5,
         "h": 4
       },
@@ -355,7 +379,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "unit": "s",
+          "decimals": 3
         },
         "overrides": []
       },
@@ -382,7 +408,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 7,
         "w": 12,
         "h": 8
       },
@@ -430,7 +456,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 7,
         "w": 12,
         "h": 8
       },
@@ -487,7 +513,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 15,
         "w": 8,
         "h": 8
       },
@@ -534,7 +560,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 12,
+        "y": 15,
         "w": 8,
         "h": 8
       },
@@ -590,7 +616,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 12,
+        "y": 15,
         "w": 8,
         "h": 8
       },
@@ -655,7 +681,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 23,
         "w": 24,
         "h": 11
       },

@@ -103,25 +103,27 @@ def grafana(page, out):
 
 
 def prometheus(page, out):
+    # The Prometheus UI keeps polling, so wait for content instead of "networkidle".
     page.set_viewport_size({"width": 1600, "height": 1100})
-    page.goto(PROMETHEUS + "/targets")
-    page.wait_for_load_state("networkidle")
-    shot(page, out, "10-prometheus-targets", wait=2)
+    page.goto(PROMETHEUS + "/targets", wait_until="domcontentloaded")
+    page.get_by_text("matchmaker", exact=False).first.wait_for(timeout=20000)
+    shot(page, out, "10-prometheus-targets", wait=3)
 
-    page.goto(PROMETHEUS + "/alerts")
-    page.wait_for_load_state("networkidle")
-    # Expand every alert rule so its details are visible.
-    for toggle in page.locator("button[aria-expanded='false']").all():
-        try:
-            toggle.click(timeout=1000)
-        except PlaywrightError as exc:
-            print("could not expand an alert rule:", exc)
+    page.goto(PROMETHEUS + "/alerts", wait_until="domcontentloaded")
+    page.get_by_text("MatchmakingTimeouts", exact=False).first.wait_for(timeout=20000)
+    time.sleep(2)
+    # Expand the firing rule so its labels and value are visible.
+    try:
+        page.get_by_text("MatchmakingTimeouts", exact=False).first.click(timeout=3000)
+    except PlaywrightError as exc:
+        print("could not expand the alert rule:", exc)
     shot(page, out, "11-prometheus-alerts", full_page=True, wait=2)
 
     expr = 'sum by (route, status) (rate(mm_http_requests_total[1m]))'
-    page.goto(f"{PROMETHEUS}/query?g0.expr={urllib.parse.quote(expr)}&g0.tab=graph&g0.range_input=15m")
-    page.wait_for_load_state("networkidle")
-    shot(page, out, "12-prometheus-query-request-rate", wait=3)
+    page.goto(f"{PROMETHEUS}/query?g0.expr={urllib.parse.quote(expr)}&g0.tab=graph&g0.range_input=15m",
+              wait_until="domcontentloaded")
+    time.sleep(6)
+    shot(page, out, "12-prometheus-query-request-rate")
 
 
 def github(page, out, ci_run_url):
